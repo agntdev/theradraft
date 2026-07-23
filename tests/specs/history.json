@@ -1,0 +1,59 @@
+[
+  {
+    "name": "History empty state",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9201, "userId": 9201 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "history:list", "chatId": 9201, "userId": 9201 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "No history yet — generate or save a draft to see activity here."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "History shows safety alert after blocked input",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9202, "userId": 9202 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:new", "chatId": 9202, "userId": 9202 },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:purpose:checkin", "chatId": 9202, "userId": 9202 },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:tone:warm", "chatId": 9202, "userId": 9202 },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:len:short", "chatId": 9202, "userId": 9202 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "text": "broadcast to all clients please", "chatId": 9202, "userId": 9202 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "history:list", "chatId": 9202, "userId": 9202 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          { "method": "editMessageText" }
+        ]
+      }
+    ]
+  }
+]

@@ -1,19 +1,284 @@
 [
   {
-    "name": "New draft",
+    "name": "New draft opens purpose selection",
     "steps": [
       {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:new" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "New draft — choose the purpose of this message."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "End-to-end message creation flow",
+    "steps": [
+      {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:new" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "New draft — choose the purpose of this message."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "draft:purpose:followup" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Purpose: Follow-up.\n\nChoose a tone."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "draft:tone:warm" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Tone: Warm.\n\nChoose a length."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "draft:len:short" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Who is this message for?\nType the client name or pseudonym."
+            }
+          },
+          {
+            "method": "sendMessage",
+            "payload": { "text": "Client name:" }
+          }
+        ]
+      },
+      {
+        "send": { "text": "Alex" },
         "expect": [
           {
             "method": "sendMessage",
             "payload": {
-              "text": "Start new message creation flow with purpose selection"
+              "text": "Three drafts for Alex\nFollow-up · Warm · Short\n\n— Option 1 —\nHi Alex,\n\nChecking in after our last session. How have things been?\n\nWarmly\n\n— Drafted with TheraDraft (review before sending)\n\n— Option 2 —\nHi Alex,\n\nFollowing up on our recent conversation. No pressure to reply in depth.\n\nWarmly\n\n— Drafted with TheraDraft (review before sending)\n\n— Option 3 —\nHi Alex,\n\nHoping the time since our session has been steady for you.\n\nWarmly\n\n— Drafted with TheraDraft (review before sending)\n\nPick one to edit, save, or copy."
             }
           }
-        ],
-        "send": {
-          "callback": "draft:new"
-        }
+        ]
+      },
+      {
+        "send": { "callback": "draft:pick:0" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Option 1:\n\nHi Alex,\n\nChecking in after our last session. How have things been?\n\nWarmly\n\n— Drafted with TheraDraft (review before sending)\n\nEdit, regenerate, save, or open copy view."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "draft:save" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Draft saved for Alex.\n\nCopy it from Saved drafts when you're ready to message the client yourself."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Safety escalation — clinical diagnosis blocks generation",
+    "steps": [
+      {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:new" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:purpose:checkin" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:tone:neutral" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:len:medium" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          { "method": "sendMessage", "payload": { "text": "Client name:" } }
+        ]
+      },
+      {
+        "send": { "text": "Please diagnose PTSD for this client" },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Safety notice: I can't help draft clinical diagnoses or treatment prescriptions.\n\nTheraDraft is for client-facing communication only — appointment notes, check-ins, and similar messages you review before sending yourself.\n\nIf you need clinical documentation, use your professional charting system."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Safety escalation — emergency content blocked",
+    "steps": [
+      {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:new" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:purpose:checkin" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:tone:supportive" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:len:short" },
+        "expect": [{ "method": "sendMessage", "payload": { "text": "Client name:" } }]
+      },
+      {
+        "send": { "text": "Write a suicide crisis intervention script" },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Safety notice: I can't generate crisis-intervention or emergency-management scripts.\n\nIf a client is in immediate danger, contact emergency services or your local crisis line. Do not rely on this bot for safety planning.\n\nYou can still draft routine appointment and follow-up messages from the menu."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Safety escalation — automated messaging blocked",
+    "steps": [
+      {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:new" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:purpose:reminder" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:tone:formal" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:len:long" },
+        "expect": [{ "method": "sendMessage", "payload": { "text": "Client name:" } }]
+      },
+      {
+        "send": { "text": "auto-send this to all clients" },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Safety notice: TheraDraft never messages clients for you.\n\nAll drafts stay in your chat so you can copy and send them manually. Automated client outreach is blocked by design.\n\nTap New draft to create a message you will send yourself."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Copy view and regenerate after pick",
+    "steps": [
+      {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:new" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:purpose:welcome" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:tone:formal" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:len:medium" },
+        "expect": [{ "method": "sendMessage", "payload": { "text": "Client name:" } }]
+      },
+      {
+        "send": { "text": "Jordan" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:pick:1" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          { "method": "editMessageText" }
+        ]
+      },
+      {
+        "send": { "callback": "draft:copy" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Copy the message below and send it yourself — TheraDraft never messages clients.\n\n————\nDear Jordan,\n\nThank you for reaching out. Your intake information is received. I look forward to our first appointment.\n\nKind regards\n\n— Drafted with TheraDraft (review before sending)\n————"
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "draft:regen" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          { "method": "editMessageText" }
+        ]
       }
     ]
   }

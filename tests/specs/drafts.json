@@ -1,0 +1,80 @@
+[
+  {
+    "name": "Saved drafts empty state for fresh user",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9101, "userId": 9101 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "drafts:list", "chatId": 9101, "userId": 9101 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "No saved drafts yet — tap New draft to create one."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Save and view draft in list",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9102, "userId": 9102 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:new", "chatId": 9102, "userId": 9102 },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:purpose:cancel", "chatId": 9102, "userId": 9102 },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:tone:neutral", "chatId": 9102, "userId": 9102 },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:len:short", "chatId": 9102, "userId": 9102 },
+        "expect": [{ "method": "sendMessage", "payload": { "text": "Client name:" } }]
+      },
+      {
+        "send": { "text": "Casey", "chatId": 9102, "userId": 9102 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "draft:pick:0", "chatId": 9102, "userId": 9102 },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "draft:save", "chatId": 9102, "userId": 9102 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Draft saved for Casey.\n\nCopy it from Saved drafts when you're ready to message the client yourself."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "drafts:list", "chatId": 9102, "userId": 9102 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Saved drafts (1). Tap one to copy, or delete."
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

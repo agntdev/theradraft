@@ -7,7 +7,26 @@
         "expect": [
           {
             "method": "sendMessage",
-            "payload": { "text": "👋 Welcome! Tap a button below to get started." }
+            "payload": {
+              "text": "TheraDraft — draft client messages you'll send yourself.\n\nPick an action below. Nothing is sent to clients from this bot."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Back to menu re-renders welcome",
+    "steps": [
+      {
+        "send": { "callback": "menu:main" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "TheraDraft — draft client messages you'll send yourself.\n\nPick an action below. Nothing is sent to clients from this bot."
+            }
           }
         ]
       }

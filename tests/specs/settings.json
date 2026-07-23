@@ -1,0 +1,116 @@
+[
+  {
+    "name": "Settings screen shows AI footer and export",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9301, "userId": 9301 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "settings:show", "chatId": 9301, "userId": 9301 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Settings\n\nAI footer on drafts: On\nWhen on, drafts end with a short note that you used TheraDraft.\n\nExport downloads your clients, drafts, templates, and history as JSON. Import merges a previous export into this chat."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Toggle AI footer off",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9302, "userId": 9302 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "settings:show", "chatId": 9302, "userId": 9302 },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "settings:footer", "chatId": 9302, "userId": 9302 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "AI footer disabled. New drafts will not include the TheraDraft note.\n\nSettings\n\nAI footer on drafts: Off\nWhen on, drafts end with a short note that you used TheraDraft.\n\nExport downloads your clients, drafts, templates, and history as JSON. Import merges a previous export into this chat."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Data export/import workflow",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9303, "userId": 9303 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "settings:export", "chatId": 9303, "userId": 9303 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Export ready. Your data is private to this chat. Save the JSON below — import it later from Settings if you need to restore."
+            }
+          },
+          { "method": "sendMessage" },
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Data export complete. Store this file somewhere safe."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "settings:import", "chatId": 9303, "userId": 9303 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Paste a previous TheraDraft export (JSON). It will merge into your current data."
+            }
+          },
+          { "method": "sendMessage", "payload": { "text": "Export JSON:" } }
+        ]
+      },
+      {
+        "send": {
+          "text": "{\"settings\":{\"aiFooterEnabled\":false},\"clients\":[{\"id\":\"cli_import_1\",\"name\":\"Imported Client\",\"createdAt\":1}],\"drafts\":[],\"customTemplates\":[],\"history\":[]}",
+          "chatId": 9303,
+          "userId": 9303
+        },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Import complete. Merged 1 clients, 0 drafts, 0 templates, 0 history rows."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "clients:list", "chatId": 9303, "userId": 9303 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Your clients (1). Tap one to view or edit."
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
