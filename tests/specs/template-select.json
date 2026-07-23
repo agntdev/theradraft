@@ -1,19 +1,176 @@
 [
   {
-    "name": "Use template",
+    "name": "Use template shows template list",
     "steps": [
       {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "template:select" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Choose a template. Eight built-ins are ready; your saved ones appear below them."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Template customization validation",
+    "steps": [
+      {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "template:select" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Choose a template. Eight built-ins are ready; your saved ones appear below them."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "template:open:tpl_followup" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Follow-up check-in\n\nHi {{client_name}}, I wanted to check in after our last session. How have things been going?\n\nFill in: client name"
+            }
+          },
+          {
+            "method": "sendMessage",
+            "payload": { "text": "Value for client name:" }
+          }
+        ]
+      },
+      {
+        "send": { "text": "Sam" },
         "expect": [
           {
             "method": "sendMessage",
             "payload": {
-              "text": "Select from 8 pre-defined message templates"
+              "text": "Preview — Follow-up check-in\n\nHi Sam, I wanted to check in after our last session. How have things been going?\n\nCustomize further by saving as a new template, or save as a draft to send yourself."
             }
           }
-        ],
-        "send": {
-          "callback": "template:select"
-        }
+        ]
+      },
+      {
+        "send": { "callback": "template:save_draft" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Draft saved from template. Copy it from Saved drafts when you message the client yourself."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Multi-variable template fills all fields",
+    "steps": [
+      {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "template:select" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "template:open:tpl_appt_reminder" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          { "method": "sendMessage", "payload": { "text": "Value for client name:" } }
+        ]
+      },
+      {
+        "send": { "text": "Riley" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Value for date:" } }
+        ]
+      },
+      {
+        "send": { "text": "Monday 12 May" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Value for time:" } }
+        ]
+      },
+      {
+        "send": { "text": "10:00" },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Preview — Appointment reminder\n\nHi Riley, this is a reminder of your appointment on Monday 12 May at 10:00. Reply if you need to reschedule.\n\nCustomize further by saving as a new template, or save as a draft to send yourself."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Create and save a custom template",
+    "steps": [
+      {
+        "send": { "text": "/start" },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "template:select" },
+        "expect": [{ "method": "answerCallbackQuery" }]
+      },
+      {
+        "send": { "callback": "template:create" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Create a template — send a short purpose label first."
+            }
+          },
+          {
+            "method": "sendMessage",
+            "payload": { "text": "Template name:" }
+          }
+        ]
+      },
+      {
+        "send": { "text": "Fee note" },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Send the template body. Use {{client_name}} style placeholders for variables."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "text": "Hi {{client_name}}, your session fee is {{amount}}." },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Template saved: Fee note.\nIt appears under Use template when you need it."
+            }
+          }
+        ]
       }
     ]
   }

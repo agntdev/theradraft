@@ -1,12 +1,22 @@
 import { Composer } from "grammy";
-import { createBot, type BotContext, type CreateBotOptions } from "./toolkit/index.js";
 import type { StorageAdapter } from "grammy";
+import { createBot, type BotContext, type CreateBotOptions } from "./toolkit/index.js";
+import type {
+  ClientFlowState,
+  DraftFlowState,
+  FlowStep,
+  TemplateFlowState,
+} from "./lib/session.js";
 
 // The per-chat session shape (ephemeral conversation state only). Extend as the
 // bot grows. Durable domain data must NOT live here — use the toolkit's
 // persistent storage (see AGENTS.md).
 export interface Session {
-  // example: step?: "awaiting_amount";
+  step?: FlowStep;
+  expiresAt?: number;
+  draft?: DraftFlowState;
+  tpl?: TemplateFlowState;
+  clientFlow?: ClientFlowState;
 }
 
 export type Ctx = BotContext<Session>;

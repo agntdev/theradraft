@@ -1,0 +1,77 @@
+[
+  {
+    "name": "Clients empty state",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9001, "userId": 9001 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "clients:list", "chatId": 9001, "userId": 9001 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "No clients yet — tap Add client to create one.\nNames can be pseudonyms for privacy."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Add client with pseudonym",
+    "steps": [
+      {
+        "send": { "text": "/start", "chatId": 9002, "userId": 9002 },
+        "expect": [{ "method": "sendMessage" }]
+      },
+      {
+        "send": { "callback": "clients:add", "chatId": 9002, "userId": 9002 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Add a client — type the name you'll use in messages (real name or pseudonym)."
+            }
+          },
+          { "method": "sendMessage", "payload": { "text": "Client name:" } }
+        ]
+      },
+      {
+        "send": { "text": "Morgan Lee", "chatId": 9002, "userId": 9002 },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Optional pseudonym for drafts (or send - to skip)."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "text": "M", "chatId": 9002, "userId": 9002 },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": { "text": "Saved Morgan Lee (as M)." }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "clients:list", "chatId": 9002, "userId": 9002 },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Your clients (1). Tap one to view or edit."
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

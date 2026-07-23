@@ -8,7 +8,7 @@
           {
             "method": "sendMessage",
             "payload": {
-              "text": "ℹ️ Tap /start to open the menu, then pick what you want from the buttons.\n\nEverything in this bot is reachable by tapping — you don't need to remember any commands."
+              "text": "TheraDraft helps you draft client-facing messages — you always send them yourself.\n\nFrom /start you can:\n• New draft — purpose, tone, and three options to edit or save\n• Use template — eight starters plus your own\n• Clients & drafts — profiles and saved messages\n• Settings — AI footer and data export\n\nClinical diagnoses, crisis scripts, and auto-messaging clients are blocked. Your data stays private to this chat."
             }
           }
         ]
@@ -20,7 +20,15 @@
     "steps": [
       {
         "send": { "callback": "menu:help" },
-        "expect": [{ "method": "editMessageText" }]
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "TheraDraft helps you draft client-facing messages — you always send them yourself.\n\nFrom /start you can:\n• New draft — purpose, tone, and three options to edit or save\n• Use template — eight starters plus your own\n• Clients & drafts — profiles and saved messages\n• Settings — AI footer and data export\n\nClinical diagnoses, crisis scripts, and auto-messaging clients are blocked. Your data stays private to this chat."
+            }
+          }
+        ]
       }
     ]
   }
